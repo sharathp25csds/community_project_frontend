@@ -188,7 +188,7 @@ const FeedController = {
       // Filter by search query
       if (this.searchQuery) {
         const q = this.searchQuery.toLowerCase();
-        combined = combined.filter(r => 
+        combined = combined.filter(r =>
           (r.title && r.title.toLowerCase().includes(q)) ||
           (r.description && r.description.toLowerCase().includes(q)) ||
           (r.sourceUrl && r.sourceUrl.toLowerCase().includes(q)) ||

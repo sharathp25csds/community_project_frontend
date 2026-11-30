@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FraudGuard AI - Pretrained Scam Category Classification using DeBERTa-v3">
+  <title>Scam Category Classification — FraudGuard AI</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/scan.css">
+  <link rel="stylesheet" href="../css/scanner-header.css">
+</head>
+<body>
+
+  <!-- Shared Navigation Bar Mount -->
+  <div id="navbar-mount"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <main class="main-content">
+    <div class="app-container scanner-container">
+      
+      <!-- Page Header -->
+      <div class="scanner-header">
+        <div class="scanner-header-main">
+          <div class="scanner-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
+          </div>
+          <div class="scanner-header-copy">
+            <div class="scanner-header-meta">
+              <span class="scanner-model-badge">MODEL 04</span>
+              <div class="scanner-tech-badges">
+                <span class="scanner-tech-badge">DeBERTa-v3 NLI</span>
+                <span class="scanner-tech-badge">Zero-Shot Classification</span>
+              </div>
+            </div>
+            <h1 class="scanner-header-title">Scam Category Classification</h1>
+            <p class="scanner-header-description">
+              Classify suspicious narratives across 10 scam archetypes using <code>MoritzLaurer/deberta-v3-base-zeroshot-v1.1-all-33</code>.
+            </p>
+          </div>
+        </div>
+        <div class="scanner-status-bar" data-state="loading" role="status" aria-live="polite">
+          <div class="scanner-status-main">
+            <span class="scanner-status-indicator" id="category-model-indicator-dot" aria-hidden="true"></span>
+            <div class="scanner-status-copy">
+              <span class="scanner-status-label">Model service</span>
+              <span class="scanner-status-text" id="category-model-status">Checking service status...</span>
+            </div>
+          </div>
+          <span class="scanner-status-context">Pretrained DeBERTa-v3 NLI · MIT license</span>
+        </div>
+      </div>
+
+      <!-- Main Two-Column Layout -->
+      <div class="scanner-layout">
+
+        <!-- LEFT COLUMN: INPUT -->
+        <div class="scanner-card">
+          <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; color: var(--text-main);">
+            Analyze Suspicious Message Text
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-md);">
+            Paste text from a WhatsApp message, chat conversation, advertisement, or demand notice to determine its fraud category.
+          </p>
+
+          <div class="scanner-input-wrapper">
+            <div class="form-label">
+              <span>Message Text to Categorize</span>
+              <span class="char-counter" id="category-char-count">0 / 2500 chars</span>
+            </div>
+            <textarea id="category-text-input" class="scan-textarea" style="margin-top:6px; min-height:160px;"
+              placeholder="Paste message text here (e.g., Dear customer, your SBI account is suspended due to incomplete KYC. Click here to verify your PAN card within 24 hours...)"
+              maxlength="2500"></textarea>
+          </div>
+
+          <!-- Sample Test Presets -->
+          <div class="input-meta-row" style="margin-top: 14px;">
+            <span style="font-size:0.75rem; color:var(--text-dim);">Load sample cases:</span>
+            <div class="scanner-presets">
+              <button type="button" class="preset-pill" data-text="Dear customer, your bank account at SBI is temporarily locked. Please update your KYC immediately at our portal or your account will be permanently blocked.">Banking KYC</button>
+              <button type="button" class="preset-pill" data-text="Congratulations! You have been selected as the winner of Rs 25,00,000 in the KBC All India Lucky Draw. Pay processing fee of Rs 4,500 to claim your reward.">Lottery Prize</button>
+              <button type="button" class="preset-pill" data-text="Earn Rs 3000 to 5000 daily by simply liking YouTube videos and rating hotels on Telegram. No qualification required. Instant payout.">Job Scam</button>
+              <button type="button" class="preset-pill" data-text="Exclusive VIP crypto trading signals bot. 350% weekly guaranteed profit with zero risk. Send 0.1 BTC to join the private group.">Investment Crypto</button>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="scanner-actions-bar" style="margin-top: 20px;">
+            <button id="btn-analyze-category" class="btn btn-primary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              Classify Scam Category
+            </button>
+            <button id="btn-clear-category" class="btn btn-outline" type="button">Clear</button>
+          </div>
+
+          <!-- Critical Boundary Note -->
+          <div style="margin-top: 18px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.775rem; color: var(--text-dim);">
+            <strong style="color: var(--text-main);">Important Distinction:</strong> This model categorizes text into thematic scam archetypes via zero-shot NLI. It does not replace the reserved custom SMS spam classifier or email phishing classifier.
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: RESULTS -->
+        <div class="results-card">
+          
+          <!-- Empty State -->
+          <div id="category-results-empty" class="results-empty-state">
+            <div class="results-empty-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin-bottom:6px;">Ready for Category Analysis</h3>
+            <p style="font-size:0.875rem; color:var(--text-dim); max-width:320px;">
+              Paste message text on the left and run analysis. The pretrained DeBERTa model will rank all 10 candidate fraud archetypes.
+            </p>
+          </div>
+
+          <!-- Loading State -->
+          <div id="category-loading" class="results-loading-state" style="display:none;">
+            <div class="spinner-ring"></div>
+            <div style="text-align:center;">
+              <div style="font-weight:600; font-size:1rem; color:var(--text-main); margin-bottom:4px;">
+                Running Pretrained DeBERTa Model...
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-dim);">
+                Computing zero-shot NLI premise-hypothesis entailment scores
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Results Panel -->
+          <div id="category-results" style="display:none;" class="results-active-panel">
+            
+            <!-- Top Category Result Banner -->
+            <div class="result-banner" style="background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(14, 165, 233, 0.3); padding: 16px; border-radius: var(--radius-md); margin-bottom: 16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                  <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:var(--text-dim);">
+                    Top Predicted Archetype
+                  </div>
+                  <div id="category-top-result" style="font-size:1.5rem; font-weight:800; margin-top:2px; color:var(--primary);">
+                    Banking / KYC Fraud
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:var(--text-dim);">
+                    NLI Match Score
+                  </div>
+                  <div id="category-top-score" style="font-family:var(--font-mono); font-size:1.35rem; font-weight:700; color:var(--text-main);">
+                    0.8983
+                  </div>
+                </div>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;" id="category-explanation">
+                <!-- Explanation -->
+              </div>
+            </div>
+
+            <!-- All Candidate Label Scores (Distribution) -->
+            <div style="margin-bottom: 16px;">
+              <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-dim); margin-bottom:8px;">
+                Candidate Archetype Match Strengths
+              </div>
+              <div id="category-all-scores" style="display:flex; flex-direction:column; gap:8px;">
+                <!-- Rendered as bars via JS -->
+              </div>
+            </div>
+
+            <!-- Category Specific Safety Guidance -->
+            <div class="recommendations-box" style="margin-bottom: 16px;">
+              <div class="recommendations-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Category-Specific Safety Guidance</span>
+              </div>
+              <ul id="category-guidance" class="recommendations-list">
+                <!-- Guidance rendered by JS -->
+              </ul>
+            </div>
+
+            <!-- Model Transparency Disclaimer -->
+            <div class="engine-disclaimer-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>
+                <strong>Zero-Shot Classification Disclaimer:</strong> NLI scores represent relative semantic match strength to hypothesis prompts. A high score categorizes the thematic topic; it does not constitute proof that the message is legally fraudulent.
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer Mount -->
+  <div id="footer-mount"></div>
+
+  <!-- Modular Scripts -->
+  <script src="../js/config.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/components/toast.js"></script>
+  <script src="../js/components/navbar.js"></script>
+  <script src="../js/components/footer.js"></script>
+  <script src="../js/scam-category.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /**
  * FraudGuard AI - Shared Footer Component
- * Public-Access Architecture: Open access with separate isolated Admin Portal link.
+ * Clean prototype footer.
  */
 
 const Footer = {
@@ -10,9 +10,7 @@ const Footer = {
 
     const currentPath = window.location.pathname.replace(/\\/g, '/');
     let basePath = './';
-    if (currentPath.includes('/pages/admin/')) {
-      basePath = '../../';
-    } else if (currentPath.includes('/pages/')) {
+    if (currentPath.includes('/pages/')) {
       basePath = '../';
     }
 
@@ -32,35 +30,28 @@ const Footer = {
                 <span>FraudGuard<span class="gradient-text-cyan">AI</span></span>
               </a>
               <p>
-                An open, public-access scam and phishing defense utility combining Google Gemini semantic reasoning, custom ML pattern classification, and verified community intelligence.
+                AI-Powered Scam and Phishing Detection Prototype featuring eight dedicated scanner modules. Runs locally without external database servers.
               </p>
               <div style="margin-top: 14px;">
                 <span class="system-status-pill">
                   <span class="status-dot-pulse"></span>
-                  Public Service: Active (No Registration Required)
+                  Local Prototype Active (No Registration Required)
                 </span>
               </div>
             </div>
 
-            <!-- Public Tools -->
+            <!-- Detection Tools -->
             <div>
-              <div class="footer-col-title">Public Tools</div>
+              <div class="footer-col-title">Detection Scanners</div>
               <ul class="footer-links">
-                <li><a href="${basePath}pages/scan.html">AI Threat Scanner</a></li>
-                <li><a href="${basePath}pages/feed.html">Community Scam Feed</a></li>
-                <li><a href="${basePath}pages/report.html">Report a Scam</a></li>
-                <li><a href="${basePath}pages/scan-history.html">Session Scan History</a></li>
-              </ul>
-            </div>
-
-            <!-- Community Intelligence -->
-            <div>
-              <div class="footer-col-title">Intelligence & Data</div>
-              <ul class="footer-links">
-                <li><a href="${basePath}pages/dashboard.html">Public Threat Dashboard</a></li>
-                <li><a href="${basePath}pages/feed.html?filter=PHISHING">Recent Phishing URLs</a></li>
-                <li><a href="${basePath}pages/feed.html?filter=SMS">Recent Smishing Alerts</a></li>
-                <li><a href="${basePath}pages/feed.html?filter=CRYPTO">Crypto Fraud Trends</a></li>
+                <li><a href="${basePath}pages/url-scanner.html">Phishing URL Detector</a></li>
+                <li><a href="${basePath}pages/scam-category.html">Scam Category Classifier</a></li>
+                <li><a href="${basePath}pages/screenshot.html">Screenshot Scam Detector</a></li>
+                <li><a href="${basePath}pages/qr.html">QR Code Phishing Detector</a></li>
+                <li><a href="${basePath}pages/attachment.html">Attachment Security Analyzer</a></li>
+                <li><a href="${basePath}pages/report-text.html">Scam Report Classifier</a></li>
+                <li><a href="${basePath}pages/sms-scanner.html">SMS Scam Detector (Reserved)</a></li>
+                <li><a href="${basePath}pages/email-scanner.html">Email Phishing Detector (Reserved)</a></li>
               </ul>
             </div>
 
@@ -68,23 +59,20 @@ const Footer = {
             <div>
               <div class="footer-col-title">Architecture</div>
               <ul class="footer-links">
-                <li><span style="color:var(--text-muted); font-size:0.85rem;">Frontend: HTML5 / Vanilla CSS / JS</span></li>
-                <li><span style="color:var(--text-muted); font-size:0.85rem;">Backend: Node.js / Express REST</span></li>
-                <li><span style="color:var(--text-muted); font-size:0.85rem;">Database: PostgreSQL & Prisma</span></li>
-                <li><span style="color:var(--text-muted); font-size:0.85rem;">ML: FastAPI Isolated Microservice</span></li>
+                <li><span style="color:var(--text-muted); font-size:0.85rem;">Frontend: HTML5 / CSS3 / Vanilla JS</span></li>
+                <li><span style="color:var(--text-muted); font-size:0.85rem;">Backend: Node.js / Express (Port 5000)</span></li>
+                <li><span style="color:var(--text-muted); font-size:0.85rem;">ML Service: Python / FastAPI (Port 8000)</span></li>
+                <li><span style="color:var(--text-muted); font-size:0.85rem;">Storage: Local JSON Files Only (No DB)</span></li>
               </ul>
             </div>
           </div>
 
           <div class="footer-bottom">
             <div>
-              &copy; ${new Date().getFullYear()} FraudGuard AI — Academic Scam & Phishing Detection Assistant. Open Public Utility.
+              &copy; ${new Date().getFullYear()} FraudGuard AI — Academic Scam & Phishing Detection Prototype.
             </div>
             <div style="display:flex; align-items:center; gap: 16px;">
-              <span style="color: var(--text-dim); font-size:0.775rem;">Privacy-First • No Tracking</span>
-              <a href="${basePath}pages/admin/login.html" style="color: var(--text-dim); font-size:0.775rem; text-decoration:underline;">
-                Admin Portal
-              </a>
+              <span style="color: var(--text-dim); font-size:0.775rem;">Privacy-First • No Tracking • No Database</span>
             </div>
           </div>
         </div>

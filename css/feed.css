@@ -151,9 +151,17 @@
 }
 
 @keyframes pulseGlow {
-  0% { box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
-  50% { box-shadow: 0 0 25px rgba(56, 189, 248, 0.5); }
-  100% { box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
+  0% {
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+  }
+
+  50% {
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.5);
+  }
+
+  100% {
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+  }
 }
 
 .feed-card-header {
@@ -165,7 +173,7 @@
 
 .feed-card-title {
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--text-main);
 }
@@ -183,7 +191,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(15, 23, 42, 0.7);
+  background: #F8FAFC;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 6px 10px;

@@ -82,6 +82,71 @@ const ReportController = {
       this.updateCharCount();
     });
 
+    const classifyBtn = document.getElementById('btn-classify-report');
+    if (classifyBtn) {
+      classifyBtn.addEventListener('click', async () => {
+        const text = this.descInput.value.trim() || this.titleInput.value.trim();
+        if (!text || text.length < 5) {
+          Toast.warning('Input Needed', 'Please enter at least 5 characters in title or description to classify.');
+          return;
+        }
+
+        const statusEl = document.getElementById('report-classify-status');
+        const previewEl = document.getElementById('report-classification-preview');
+        const catEl = document.getElementById('report-suggested-cat');
+        const scoreEl = document.getElementById('report-suggested-score');
+
+        classifyBtn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Classifying with DeBERTa-v3...';
+
+        try {
+          let res;
+          try {
+            res = await fetch(`${CONFIG.API_BASE_URL}${CONFIG.ENDPOINTS.ML_CATEGORY_PREDICT}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text })
+            });
+          }
+
+          const raw = await res.json();
+          const data = raw.data || raw;
+
+          classifyBtn.disabled = false;
+          if (statusEl) statusEl.textContent = '';
+
+          if (data.status === 'success' && data.top_category) {
+            if (previewEl) previewEl.style.display = 'block';
+            if (catEl) catEl.textContent = data.top_category;
+            if (scoreEl) scoreEl.textContent = `${Math.round((data.top_score || 0.8) * 100)}% match`;
+
+            const mapping = {
+              'Banking / KYC Fraud': 'PHISHING',
+              'UPI / Payment Fraud': 'PHISHING',
+              'Phishing': 'PHISHING',
+              'Job / Recruitment Fraud': 'JOB_FRAUD',
+              'Investment Fraud': 'INVESTMENT',
+              'Cryptocurrency Fraud': 'INVESTMENT',
+              'Lottery / Prize Fraud': 'LOTTERY',
+              'Impersonation Fraud': 'IMPERSONATION',
+              'Romance': 'ROMANCE',
+              'Shopping Fraud': 'OTHER',
+              'Other / Unknown': 'OTHER'
+            };
+            const mappedVal = mapping[data.top_category] || 'OTHER';
+            this.setCategory(mappedVal);
+            Toast.success('Category Suggested', `Model matched: ${data.top_category}`);
+          } else {
+            Toast.info('Classification Status', data.message || 'Model analysis completed.');
+          }
+        } catch {
+          classifyBtn.disabled = false;
+          if (statusEl) statusEl.textContent = '';
+          Toast.error('Classification Error', 'Could not reach classification model.');
+        }
+      });
+    }
+
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       this.handleSubmit();

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FraudGuard AI - Scam Report Text Classifier (Standalone Text Inference Scanner)">
+  <title>Scam Report Text Classifier — FraudGuard AI</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/scan.css">
+  <link rel="stylesheet" href="../css/scanner-header.css">
+</head>
+<body>
+
+  <!-- Shared Navigation Bar Mount -->
+  <div id="navbar-mount"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <main class="main-content">
+    <div class="app-container scanner-container">
+      
+      <!-- Page Header -->
+      <div class="scanner-header">
+        <div class="scanner-header-main">
+          <div class="scanner-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h5M8 17h4"/><circle cx="17" cy="17" r="3"/><path d="m19.2 19.2 2 2"/></svg>
+          </div>
+          <div class="scanner-header-copy">
+            <div class="scanner-header-meta">
+              <span class="scanner-model-badge">MODEL 08</span>
+              <div class="scanner-tech-badges">
+                <span class="scanner-tech-badge">DeBERTa-v3 NLI</span>
+                <span class="scanner-tech-badge">Zero-Shot Classification</span>
+                <span class="scanner-tech-badge">Local Inference</span>
+              </div>
+            </div>
+            <h1 class="scanner-header-title">Scam Report Text Classifier</h1>
+            <p class="scanner-header-description">
+              Classify incident narratives with the shared DeBERTa-v3 zero-shot NLI pipeline. Standalone analysis with no public posting or database storage.
+            </p>
+          </div>
+        </div>
+        <div class="scanner-status-bar" data-state="loading" role="status" aria-live="polite">
+          <div class="scanner-status-main">
+            <span class="scanner-status-indicator" id="report-text-model-dot" aria-hidden="true"></span>
+            <div class="scanner-status-copy">
+              <span class="scanner-status-label">Classification engine</span>
+              <span class="scanner-status-text" id="report-text-model-status">Checking service status...</span>
+            </div>
+          </div>
+          <span class="scanner-status-context">Shared DeBERTa category model · no dedicated Model 8 endpoint</span>
+        </div>
+      </div>
+
+      <!-- Main Two-Column Layout -->
+      <div class="scanner-layout">
+
+        <!-- LEFT COLUMN: INPUT -->
+        <div class="scanner-card">
+          <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; color: var(--text-main);">
+            Incident Report Description
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-md);">
+            Paste or describe the fraud attempt or suspicious incident. The text will be evaluated directly by the model.
+          </p>
+
+          <div class="scanner-input-wrapper">
+            <div class="form-label">
+              <span>Incident Description</span>
+              <span class="char-counter" id="report-char-count">0 / 2500 chars</span>
+            </div>
+            <textarea id="report-text-input" class="scan-textarea" style="margin-top:6px; min-height:160px;"
+              placeholder="Describe the incident (e.g. Someone contacted me on Telegram offering a part-time job watching videos for $400 a day, but asked for a $50 registration fee first...)"
+              maxlength="2500"></textarea>
+          </div>
+
+          <!-- Sample Test Presets -->
+          <div class="input-meta-row" style="margin-top: 14px;">
+            <span style="font-size:0.75rem; color:var(--text-dim);">Load sample reports:</span>
+            <div class="scanner-presets">
+              <button type="button" class="preset-pill" data-text="A caller claiming to be from Bank of America security told me my checking account was compromised and demanded I transfer my savings to a secure government safe account.">Banking Impersonation</button>
+              <button type="button" class="preset-pill" data-text="Recruiter on WhatsApp offered $500 daily for rating Google maps locations, then asked me to deposit crypto into a merchant dashboard to unlock payments.">Job Task Scam</button>
+              <button type="button" class="preset-pill" data-text="Received an email saying I won 2nd prize in international lottery draw of $1,000,000. They asked for $250 customs clearance fee.">Lottery Scam</button>
+              <button type="button" class="preset-pill" data-text="Text message claiming my FedEx package had incorrect address with a link to confirm delivery details.">Delivery Smish</button>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="scanner-actions-bar" style="margin-top: 20px; display:flex; gap:10px;">
+            <button id="btn-classify-report" class="btn btn-primary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              Classify Incident Report
+            </button>
+            <button id="btn-clear-report" class="btn btn-outline" type="button">Clear</button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: RESULTS -->
+        <div class="scanner-card">
+          <!-- Initial Placeholder -->
+          <div id="report-result-placeholder" style="text-align: center; padding: 48px 16px;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="1.5" style="margin: 0 auto 12px; opacity: 0.5;">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <h3 style="font-size: 1.15rem; color: var(--text-main); margin-bottom: 6px;">Report Classifier Ready</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 320px; margin: 0 auto;">
+              Enter a scam description on the left and click <strong>Classify Incident Report</strong> to evaluate its category.
+            </p>
+          </div>
+
+          <!-- Loading State -->
+          <div id="report-loading-box" style="display: none; text-align: center; padding: 48px 16px;">
+            <div class="scanner-radar-pulse" style="margin: 0 auto 16px;"></div>
+            <h3 style="font-size: 1.1rem; color: var(--text-main);">Running DeBERTa Classification...</h3>
+            <p style="font-size: 0.825rem; color: var(--text-muted); margin-top: 4px;">Evaluating narrative semantics and scam indicators...</p>
+          </div>
+
+          <!-- Result Panel -->
+          <div id="report-result-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Identified Category</span>
+                <h3 id="report-category-name" style="font-size: 1.35rem; font-weight: 700; color: var(--primary); margin-top: 2px;">-</h3>
+              </div>
+              <div style="text-align: right;">
+                <span id="report-score-badge" class="badge badge-info" style="font-size: 0.85rem; font-weight: 700;">Match: -%</span>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">Diagnostic Explanation:</div>
+              <p id="report-explanation-text" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">-</p>
+            </div>
+
+            <div>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Safety Guidance:</div>
+              <ul id="report-guidance-list" style="list-style: none; padding-left: 0; font-size: 0.825rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;"></ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Reusable Footer Mount -->
+  <div id="footer-mount"></div>
+
+  <!-- Scripts -->
+  <script src="../js/config.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/components/toast.js"></script>
+  <script src="../js/components/navbar.js"></script>
+  <script src="../js/components/footer.js"></script>
+  <script src="../js/report-text.js"></script>
+</body>
+</html>

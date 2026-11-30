@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FraudGuard AI - QR Code Phishing & Quishing Detection using OpenCV & Pretrained BERT">
+  <title>QR Code Phishing Detection — FraudGuard AI</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/scan.css">
+  <link rel="stylesheet" href="../css/scanner-header.css">
+</head>
+<body>
+
+  <!-- Shared Navigation Bar Mount -->
+  <div id="navbar-mount"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <main class="main-content">
+    <div class="app-container scanner-container">
+      
+      <!-- Page Header -->
+      <div class="scanner-header">
+        <div class="scanner-header-main">
+          <div class="scanner-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M3 14h7v7H3zM6 6h1M17 6h1M17 17h1M10 10l4 4"/></svg>
+          </div>
+          <div class="scanner-header-copy">
+            <div class="scanner-header-meta">
+              <span class="scanner-model-badge">MODEL 06</span>
+              <div class="scanner-tech-badges">
+                <span class="scanner-tech-badge">OpenCV QR Decoder</span>
+                <span class="scanner-tech-badge">BERT URL Classifier</span>
+              </div>
+            </div>
+            <h1 class="scanner-header-title">QR Code Phishing Detector</h1>
+            <p class="scanner-header-description">
+              Decode QR images with OpenCV, then evaluate extracted destination links using <code>ealvaradob/bert-finetuned-phishing</code>.
+            </p>
+          </div>
+        </div>
+        <div class="scanner-status-bar" data-state="loading" data-health-model="model_6_qr_phishing" data-ready-label="OpenCV decoder and URL model ready" data-unavailable-label="ML service unavailable" role="status" aria-live="polite">
+          <div class="scanner-status-main">
+            <span class="scanner-status-indicator" aria-hidden="true"></span>
+            <div class="scanner-status-copy">
+              <span class="scanner-status-label">Detection pipeline</span>
+              <span class="scanner-status-text">Checking service status...</span>
+            </div>
+          </div>
+          <span class="scanner-status-context">Dual-stage analysis · local inference</span>
+        </div>
+      </div>
+
+      <!-- Main Two-Column Layout -->
+      <div class="scanner-layout">
+
+        <!-- LEFT COLUMN: INPUT -->
+        <div class="scanner-card">
+          <div class="form-label" style="margin-bottom: 8px;">
+            <span>Upload Suspicious QR Code Image</span>
+            <span style="font-size:0.75rem; color:var(--text-dim);">PNG, JPG, JPEG, WEBP (Max 15MB)</span>
+          </div>
+
+          <!-- Upload Drop Zone -->
+          <div id="qr-dropzone" style="border: 2px dashed var(--border-subtle); border-radius: var(--radius-md); padding: 32px 20px; text-align: center; cursor: pointer; background: var(--bg-surface); transition: all 0.2s ease;">
+            <input type="file" id="qr-file-input" accept="image/png,image/jpeg,image/jpg,image/webp" style="display: none;">
+            <div id="qr-upload-prompt">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" style="margin: 0 auto 12px; display: block;">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">Click to browse or drop QR image here</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Supports camera captures and screenshots</div>
+            </div>
+            <!-- Preview Box -->
+            <div id="qr-preview-box" style="display: none; margin-top: 10px;">
+              <img id="qr-preview-img" src="" alt="QR Preview" style="max-height: 180px; max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+              <div id="qr-file-name" style="font-size: 0.8rem; color: var(--text-dim); margin-top: 6px;"></div>
+            </div>
+          </div>
+
+          <div class="scanner-actions" style="margin-top: 18px;">
+            <button id="qr-clear-btn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+            <button id="qr-submit-btn" class="btn btn-primary" type="button" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              Decode & Analyze QR
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: RESULTS -->
+        <div class="scanner-card">
+          <!-- Initial Placeholder -->
+          <div id="qr-result-placeholder" style="text-align: center; padding: 48px 16px;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="1.5" style="margin: 0 auto 12px; opacity: 0.5;">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            <div style="font-size: 0.95rem; color: var(--text-muted); font-weight: 500;">No QR image analyzed yet</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 4px;">Upload an image on the left to extract and inspect its payload</div>
+          </div>
+
+          <!-- Loading State -->
+          <div id="qr-loading-box" style="display: none; text-align: center; padding: 48px 16px;">
+            <div class="status-dot-pulse" style="width: 16px; height: 16px; margin: 0 auto 12px; background: var(--primary);"></div>
+            <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">Decoding QR Symbol & Inspecting Target...</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Running OpenCV detector and BERT phishing classifier</div>
+          </div>
+
+          <!-- Result Panel -->
+          <div id="qr-result-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+              <span id="qr-result-badge" class="badge badge-success" style="font-size: 0.85rem; padding: 5px 12px;">Decoded Successfully</span>
+              <span id="qr-score-badge" style="font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; color: var(--text-main);">Score: --</span>
+            </div>
+
+            <!-- Decoded Payload Box -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px;">
+              <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Decoded Content</div>
+              <div id="qr-decoded-text" style="font-family: var(--font-mono); font-size: 0.85rem; word-break: break-all; color: var(--text-main);"></div>
+            </div>
+
+            <!-- Indicators List -->
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-dim); margin-bottom: 6px;">Findings & Indicators</div>
+              <ul id="qr-indicators-list" style="list-style: none; padding-left: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;"></ul>
+            </div>
+
+            <!-- Safety Recommendations -->
+            <div>
+              <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-dim); margin-bottom: 6px;">Safety Recommendations</div>
+              <ul id="qr-recommendations-list" style="list-style: none; padding-left: 0; font-size: 0.825rem; line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;"></ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Reusable Footer Mount -->
+  <div id="footer-mount"></div>
+
+  <!-- Scripts -->
+  <script src="../js/config.js"></script>
+  <script src="../js/scanner-header-health.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/components/toast.js"></script>
+  <script src="../js/components/navbar.js"></script>
+  <script src="../js/components/footer.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      Navbar.render('navbar-mount');
+      if (typeof Footer !== 'undefined') Footer.render('footer-mount');
+
+      const dropzone = document.getElementById('qr-dropzone');
+      const fileInput = document.getElementById('qr-file-input');
+      const previewBox = document.getElementById('qr-preview-box');
+      const previewImg = document.getElementById('qr-preview-img');
+      const fileNameEl = document.getElementById('qr-file-name');
+      const uploadPrompt = document.getElementById('qr-upload-prompt');
+      const submitBtn = document.getElementById('qr-submit-btn');
+      const clearBtn = document.getElementById('qr-clear-btn');
+
+      const placeholder = document.getElementById('qr-result-placeholder');
+      const loadingBox = document.getElementById('qr-loading-box');
+      const resultPanel = document.getElementById('qr-result-panel');
+      const resultBadge = document.getElementById('qr-result-badge');
+      const scoreBadge = document.getElementById('qr-score-badge');
+      const decodedTextEl = document.getElementById('qr-decoded-text');
+      const indicatorsList = document.getElementById('qr-indicators-list');
+      const recommendationsList = document.getElementById('qr-recommendations-list');
+
+      let currentFile = null;
+
+      dropzone.addEventListener('click', () => fileInput.click());
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--primary)';
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.style.borderColor = 'var(--border-subtle)';
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--border-subtle)';
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      function handleFile(file) {
+        if (!file.type.startsWith('image/')) {
+          Toast.error('Invalid File', 'Please upload a valid image file (PNG, JPG, WEBP).');
+          return;
+        }
+        currentFile = file;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          previewImg.src = ev.target.result;
+          fileNameEl.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+          previewBox.style.display = 'block';
+          uploadPrompt.style.display = 'none';
+          submitBtn.disabled = false;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      clearBtn.addEventListener('click', () => {
+        currentFile = null;
+        fileInput.value = '';
+        previewBox.style.display = 'none';
+        uploadPrompt.style.display = 'block';
+        submitBtn.disabled = true;
+        placeholder.style.display = 'block';
+        loadingBox.style.display = 'none';
+        resultPanel.style.display = 'none';
+      });
+
+      submitBtn.addEventListener('click', async () => {
+        if (!currentFile) return;
+
+        placeholder.style.display = 'none';
+        loadingBox.style.display = 'block';
+        resultPanel.style.display = 'none';
+        submitBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('file', currentFile);
+
+        try {
+          const res = await fetch(`${CONFIG.API_BASE_URL}${CONFIG.ENDPOINTS.ML_QR_ANALYZE}`, {
+            method: 'POST',
+            body: formData,
+          });
+
+          const rawData = await res.json();
+          const data = rawData.data || rawData;
+
+          loadingBox.style.display = 'none';
+          resultPanel.style.display = 'block';
+          submitBtn.disabled = false;
+
+          if (!data.decoded) {
+            resultBadge.className = 'badge badge-danger';
+            resultBadge.textContent = 'Decode Failed';
+            scoreBadge.textContent = 'No Symbol';
+            decodedTextEl.textContent = data.message || 'Unable to detect a valid QR code in this image.';
+            indicatorsList.innerHTML = '<li>⚠ OpenCV was unable to identify a standard QR marker pattern. Ensure image is clear, high contrast, and unskewed.</li>';
+            recommendationsList.innerHTML = '<li>• Upload a higher resolution, direct screenshot or unblurred photograph of the QR code.</li>';
+            return;
+          }
+
+          decodedTextEl.textContent = data.decoded_content || data.extracted_url || 'No content';
+
+          if (data.prediction === 'phishing') {
+            resultBadge.className = 'badge badge-danger';
+            resultBadge.textContent = 'Phishing Link Detected';
+            scoreBadge.textContent = typeof data.score === 'number'
+              ? `Model Score: ${Math.round(data.score * 100)}%`
+              : 'Model Score: N/A';
+          } else if (data.prediction === 'safe') {
+            resultBadge.className = 'badge badge-success';
+            resultBadge.textContent = 'No Strong Phishing Indicators';
+            scoreBadge.textContent = typeof data.score === 'number'
+              ? `Model Score: ${Math.round(data.score * 100)}%`
+              : 'Model Score: N/A';
+          } else {
+            resultBadge.className = 'badge badge-warning';
+            resultBadge.textContent = data.prediction === 'unable_to_determine' ? 'Plain Text Payload' : 'Special URI';
+            scoreBadge.textContent = 'Non-URL Content';
+          }
+
+          // Indicators
+          const inds = data.indicators || [];
+          indicatorsList.innerHTML = inds.length > 0 
+            ? inds.map(i => `<li>${data.prediction === 'phishing' ? '⛔' : 'ℹ'} ${i}</li>`).join('')
+            : '<li>✓ No suspicious link anomalies detected.</li>';
+
+          // Recommendations
+          const recs = data.safety_recommendations || [];
+          recommendationsList.innerHTML = recs.length > 0
+            ? recs.map(r => `<li>• ${r}</li>`).join('')
+            : '<li>• Verify authenticity before providing any personal details or passwords.</li>';
+
+          // Session history
+          if (typeof SessionScanHistory !== 'undefined' && SessionScanHistory.addScan) {
+            SessionScanHistory.addScan({
+              type: 'QR',
+              target: (data.decoded_content || currentFile.name).substring(0, 100),
+              riskLevel: data.prediction === 'phishing' ? 'PHISHING' : (data.prediction === 'safe' ? 'SAFE' : 'SUSPICIOUS'),
+              score: data.prediction === 'phishing' ? 95 : (data.prediction === 'safe' ? 10 : 50),
+              status: data.prediction === 'phishing' ? 'Phishing' : (data.prediction === 'safe' ? 'Safe' : 'Text QR'),
+              timestamp: new Date().toISOString()
+            });
+          }
+
+          Toast.success('QR Analysis Complete', data.message || 'Payload inspected.');
+        } catch (err) {
+          loadingBox.style.display = 'none';
+          placeholder.style.display = 'block';
+          submitBtn.disabled = false;
+          Toast.error('Analysis Failed', err.message || 'Could not communicate with QR analysis service.');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

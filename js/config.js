@@ -9,8 +9,8 @@
  */
 
 const CONFIG = {
-  // Backend API Base URL (Express server)
-  API_BASE_URL: 'http://localhost:5000/api',
+  // Backend API Base URL (Express server — relative path for local & Wi-Fi network sharing)
+  API_BASE_URL: '/api',
 
   // Application Backend Endpoints
   ENDPOINTS: {
@@ -24,6 +24,12 @@ const CONFIG = {
     REPORT_VOTE: (id) => `/reports/${id}/vote`,
     // Screenshot Scam Detection
     SCREENSHOT_ANALYZE: '/screenshot/analyze',
+    // Pretrained Machine Learning Modules (Phase 1 & Phase 2)
+    ML_URL_PREDICT: '/ml/url/predict',
+    ML_CATEGORY_PREDICT: '/ml/scam-category/predict',
+    ML_QR_ANALYZE: '/ml/qr/analyze',
+    ML_ATTACHMENT_ANALYZE: '/ml/attachment/analyze',
+    ML_HEALTH: '/ml/health',
     // Public Dashboard Stats
     STATS_SUMMARY: '/stats/summary',
     // Isolated Admin Portal
@@ -42,6 +48,8 @@ const CONFIG = {
     DASHBOARD: '/pages/dashboard.html',
     SCAN_HISTORY: '/pages/scan-history.html',
     SCREENSHOT: '/pages/screenshot.html',
+    URL_SCANNER: '/pages/url-scanner.html',
+    SCAM_CATEGORY: '/pages/scam-category.html',
     ADMIN_LOGIN: '/pages/admin/login.html',
     ADMIN_DASHBOARD: '/pages/admin/dashboard.html',
     ADMIN_REPORTS: '/pages/admin/reports.html',

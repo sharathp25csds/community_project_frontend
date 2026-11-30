@@ -105,7 +105,7 @@ const ScanHistoryController = {
       filtered = filtered.filter(s => s.type === this.activeCategory);
     }
     if (this.searchQuery) {
-      filtered = filtered.filter(s => 
+      filtered = filtered.filter(s =>
         (s.targetPreview && s.targetPreview.toLowerCase().includes(this.searchQuery)) ||
         (s.riskLevel && s.riskLevel.toLowerCase().includes(this.searchQuery))
       );

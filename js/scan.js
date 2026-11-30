@@ -55,6 +55,20 @@ const ScannerController = {
   },
 
   checkPrefillData() {
+    // Check URL query parameters or hash to activate specific tab
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const typeParam = urlParams.get('type') || window.location.hash.replace('#', '');
+      if (typeParam) {
+        const norm = typeParam.toUpperCase();
+        if (['URL', 'SMS', 'EMAIL', 'MESSAGE'].includes(norm)) {
+          this.switchType(norm);
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to parse URL type param:', e);
+    }
+
     try {
       const raw = sessionStorage.getItem('prefill_scan');
       if (raw) {
@@ -250,32 +264,114 @@ const ScannerController = {
   async runScan(type, target) {
     this.showLoadingState();
 
-    // Check if backend API is reachable
     let result = null;
     let engineMode = 'Preliminary Rule-Based Analysis';
 
-    try {
-      const response = await fetch(`${CONFIG.API_BASE_URL}${CONFIG.ENDPOINTS.SCAN_ANALYZE}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, target })
-      });
+    // Model 3 Integration: Phishing URL Detection via Pretrained BERT
+    if (type === 'URL') {
+      try {
+        let mlUrl = `${CONFIG.API_BASE_URL}${CONFIG.ENDPOINTS.ML_URL_PREDICT}`;
+        let res = await fetch(mlUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: target })
+        }).catch(() => null);
 
-      if (response.ok) {
-        const data = await response.json();
-        result = data.data;
-        engineMode = data.data.engineMode || 'Backend Analysis Service';
+        if (res && res.ok) {
+          const mlData = await res.json();
+          const r = mlData.data || mlData;
+          if (r.status === 'success') {
+            const isPhish = r.prediction === 'phishing';
+            const rawScore = typeof r.score === 'number' ? r.score : 0.5;
+            const scoreInt = isPhish ? Math.round(rawScore * 100) : Math.round((1 - rawScore) * 100);
+            result = {
+              riskScore: scoreInt,
+              riskLevel: isPhish ? 'PHISHING' : 'SAFE',
+              confidence: `Pretrained BERT Model (${(rawScore * 100).toFixed(1)}% match)`,
+              warnings: (r.indicators || []).map(ind => ({ severity: isPhish ? 'danger' : 'warning', text: ind })),
+              explanation: isPhish 
+                ? `Pretrained transformer model (ealvaradob/bert-finetuned-phishing) classified this URL as PHISHING with model score ${r.score}.`
+                : `Pretrained transformer model (ealvaradob/bert-finetuned-phishing) classified this URL pattern as BENIGN with model score ${r.score}.`,
+              recommendations: r.safety_recommendations || [],
+              engineMode: 'Pretrained BERT URL Model (Local Inference)'
+            };
+            engineMode = result.engineMode;
+          }
+        }
+      } catch (e) {
+        console.warn('[Scan] URL ML scan error:', e);
       }
-    } catch {
-      // Backend not running — fallback to preliminary rule-based analysis
-      engineMode = 'Preliminary Rule-Based Analysis';
+    } 
+    // Model 4 Integration: Scam Category Classification via Pretrained DeBERTa
+    else if (type === 'MESSAGE') {
+      try {
+        let mlCat = `${CONFIG.API_BASE_URL}${CONFIG.ENDPOINTS.ML_CATEGORY_PREDICT}`;
+        let res = await fetch(mlCat, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: target })
+        }).catch(() => null);
+
+        if (res && res.ok) {
+          const mlData = await res.json();
+          const r = mlData.data || mlData;
+          if (r.status === 'success') {
+            const topScore = typeof r.top_score === 'number' ? r.top_score : null;
+            result = {
+              riskScore: topScore === null ? null : Math.round(topScore * 100),
+              riskLevel: 'SUSPICIOUS',
+              confidence: `DeBERTa-v3 NLI: ${r.top_category} (${(topScore * 100).toFixed(1)}%)`,
+              warnings: [
+                { severity: 'warning', text: `Scam Archetype: ${r.top_category}` },
+                { severity: 'safe', text: `Secondary Match: ${(r.all_scores && r.all_scores[1]) ? r.all_scores[1].category : 'N/A'}` }
+              ],
+              explanation: r.explanation || `Classified into ${r.top_category} category.`,
+              recommendations: r.safety_guidance || [],
+              engineMode: 'Pretrained DeBERTa-v3 Zero-Shot Classifier'
+            };
+            engineMode = result.engineMode;
+          }
+        }
+      } catch (e) {
+        console.warn('[Scan] Category ML scan error:', e);
+      }
+    }
+    // Strictly Excluded Models: SMS and Email
+    else if (type === 'SMS' || type === 'EMAIL') {
+      if (typeof Toast !== 'undefined') {
+        Toast.info('Model Status', 'Custom ML model not integrated yet.');
+      }
     }
 
-    // If backend wasn't reachable, evaluate using rigorous client heuristics
+    // Try backend generic scan endpoint if not already evaluated by ML
     if (!result) {
-      // Realistic simulation delay for UX
-      await new Promise(r => setTimeout(r, 650));
+      try {
+        const response = await fetch(`${CONFIG.API_BASE_URL}${CONFIG.ENDPOINTS.SCAN_ANALYZE}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, target })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          result = data.data;
+          engineMode = data.data.engineMode || 'Backend Analysis Service';
+        }
+      } catch {
+        engineMode = 'Preliminary Rule-Based Analysis';
+      }
+    }
+
+    // Fallback to client heuristics
+    if (!result) {
+      await new Promise(r => setTimeout(r, 450));
       result = this.evaluateClientHeuristics(type, target);
+      if (type === 'SMS' || type === 'EMAIL') {
+        result.warnings.unshift({
+          severity: 'warning',
+          text: 'ML Service: Custom ML model not integrated yet.'
+        });
+      }
     }
 
     result.engineMode = engineMode;
