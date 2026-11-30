@@ -5,7 +5,6 @@
 /* ==========================================================================
    1. CYBERSECURITY LEFT SIDEBAR & NAVIGATION
    ========================================================================== */
-
 /* Mobile Top Bar (Hidden on Desktop) */
 .mobile-top-bar {
   display: none;
@@ -953,7 +952,6 @@
     border-right: 0;
     border-bottom: 1px solid var(--border-subtle);
   }
-
   .header-inner {
     gap: var(--space-md);
     padding: var(--space-md);

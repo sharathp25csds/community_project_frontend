@@ -64,7 +64,17 @@
 
 /* Privacy Note Box */
 .privacy-badge-box {
-
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: #047857;
+  margin-top: var(--space-xl);
+}
 
 /* KPI cards grid layout */
 .stats-grid {
